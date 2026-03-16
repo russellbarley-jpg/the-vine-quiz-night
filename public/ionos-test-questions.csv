@@ -1,0 +1,10 @@
+question,option_a,option_b,option_c,option_d,correct,time_limit
+"Which feature allows live CPU/RAM changes on Linux?","Live Vertical Scaling","Xpress Mode","Auto Scaling","Snapshot Verticalizing","A",30
+"Purpose of Object Lock?","Prevent deletion/modification","Encryption","IP restriction","Geo-syncing","A",30
+"Pool type behind NAT Gateway?","Private Node Pools","Public Node Pools","Enterprise Node Pools","Isolated Core Pools","A",30
+"MongoDB edition for Sharding?","MongoDB Enterprise","MongoDB Business","MongoDB Playground","MongoDB Standard","A",30
+"Block Storage redundancy level?","Four times (4x)","Two times (2x)","Three times (3x)","Six times (6x)","C",30
+"Connect two VDCs via LAN?","Cross Connect","Managed NAT Gateway","VPN Gateway","Cloud DNS","A",30
+"Entity to organize backups?","Backup Unit","S3 Bucket","Snapshot Group","Recovery Vault","A",30
+"DBaaS backup retention period?","7 days","14 days","30 days","24 hours","A",30
+"CDN routing technology?","Anycast routing","Unicast routing","BGP Path Prepending","Geo-DNS only","A",30

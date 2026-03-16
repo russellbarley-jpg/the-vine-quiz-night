@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#003087">
+  <title>IONOS Quiz</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .player-body { display: flex; flex-direction: column; }
+    .player-screen { display: none; flex-direction: column; flex: 1; width: 100%; max-width: 500px; margin: 0 auto; padding: 24px 20px; align-items: center; justify-content: center; min-height: calc(100dvh - 56px); }
+    .player-screen.active { display: flex; }
+  </style>
+</head>
+<body class="player-body">
+
+  <header class="player-header" id="player-header" style="display:none;">
+    <div class="player-logo">
+      <div class="player-logo-mark">⚡</div>
+      IONOS QUIZ
+    </div>
+    <div class="player-score-chip" id="header-score">0 pts</div>
+  </header>
+
+  <!-- ══ JOIN ══════════════════════════════════════════════════════════════ -->
+  <div id="screen-join" class="player-screen active" style="min-height:100dvh;">
+    <div class="join-card anim-fade-in">
+      <div style="text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:8px;">⚡</div>
+        <div class="join-title">IONOS Quiz</div>
+        <div class="join-subtitle">Enter your nickname to join the game</div>
+      </div>
+      <div>
+        <label class="form-label" for="nickname-input">Nickname</label>
+        <input
+          id="nickname-input"
+          class="form-input"
+          type="text"
+          placeholder="e.g. TechWizard99"
+          maxlength="20"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+      </div>
+      <div class="error-msg" id="join-error"></div>
+      <button class="btn btn-primary btn-full btn-lg" id="btn-join" onclick="submitJoin()">
+        Join Game
+      </button>
+      <div style="text-align:center;font-size:0.8rem;color:#8899aa;">
+        2–20 characters · No special symbols
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ WAITING ══════════════════════════════════════════════════════════ -->
+  <div id="screen-waiting" class="player-screen">
+    <div class="waiting-card anim-fade-in">
+      <div class="pulse-ring">⚡</div>
+      <div>
+        <div class="waiting-nick" id="waiting-nick">Hi, Player!</div>
+        <div class="waiting-status">You're in! Game starting soon…</div>
+      </div>
+      <div>
+        <div class="waiting-count" id="waiting-count">0</div>
+        <div class="waiting-label">players joined</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUESTION ═════════════════════════════════════════════════════════ -->
+  <div id="screen-question" class="player-screen">
+    <div class="player-question-layout anim-fade-in">
+      <div class="player-timer-bar-wrap">
+        <div class="player-timer-bar" id="player-timer-bar"></div>
+      </div>
+      <div class="player-q-header">
+        <span id="player-q-num">Q 1 of 10</span>
+        <span class="player-timer-num" id="player-timer-num">20</span>
+      </div>
+      <div class="player-question-text" id="player-q-text">Question</div>
+      <div class="player-answer-grid" id="player-answers"></div>
+      <div class="answered-status" id="player-answer-status" style="display:none;">
+        ✓ Answer submitted! Waiting for results…
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ REVEAL ════════════════════════════════════════════════════════════ -->
+  <div id="screen-reveal" class="player-screen">
+    <div class="reveal-card anim-fade-in" id="reveal-card">
+      <div class="reveal-icon" id="reveal-icon">?</div>
+      <div class="reveal-title" id="reveal-title">…</div>
+      <div>
+        <div class="reveal-points" id="reveal-points"></div>
+        <div class="reveal-points-label" id="reveal-pts-label"></div>
+      </div>
+      <div class="reveal-total" id="reveal-total"></div>
+      <div style="color:#5a6a85;font-size:0.875rem;font-weight:600;text-align:center;" id="reveal-correct-info"></div>
+      <div style="color:#5a6a85;font-size:0.875rem;text-align:center;margin-top:4px;" id="reveal-next-hint">
+        Get ready for the next question…
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LEADERBOARD ══════════════════════════════════════════════════════ -->
+  <div id="screen-leaderboard" class="player-screen">
+    <div class="player-lb-card anim-fade-in">
+      <div class="player-lb-title">🏆 Leaderboard</div>
+      <div class="player-lb-list" id="player-lb-list"></div>
+      <div class="player-my-rank">
+        <div class="player-my-rank-num" id="player-my-rank-num">#–</div>
+        <div class="player-my-rank-label">Your current rank</div>
+      </div>
+      <div style="text-align:center;font-size:0.875rem;color:#5a6a85;" id="lb-next-hint">
+        Next question coming up…
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PODIUM ════════════════════════════════════════════════════════════ -->
+  <div id="screen-podium" class="player-screen">
+    <div class="player-podium-card anim-fade-in">
+      <div class="player-podium-title">🎉 Final Results!</div>
+      <div class="player-podium-list" id="player-podium-list"></div>
+      <div class="player-final-rank" id="player-final-rank">
+        <div class="player-final-rank-num" id="player-final-rank-num">#–</div>
+        <div class="player-final-rank-label">Your final position</div>
+        <div class="player-final-score" id="player-final-score"></div>
+      </div>
+      <div style="margin-top:8px;font-size:0.8rem;color:#8899aa;text-align:center;">
+        Thanks for playing! · Powered by IONOS Cloud
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>

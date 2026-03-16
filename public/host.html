@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Host</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    body { overflow: hidden; }
+    .host-screen { position: fixed; inset: 0; padding: 70px 48px 32px; }
+  </style>
+</head>
+<body class="host-body">
+
+  <div class="host-topbar">
+    <div class="host-logo">
+      <img src="/newlogot.png" alt="IONOS" style="height:52px;">
+    </div>
+    <div class="host-topbar-right" id="topbar-right"></div>
+  </div>
+
+  <!-- ══ LOBBY ═══════════════════════════════════════════════════════════════ -->
+  <div id="screen-lobby" class="screen host-screen active">
+    <div class="lobby-layout">
+      <div class="lobby-qr-card">
+        <div id="qr-image">
+          <div class="lobby-qr-placeholder">Loading QR…</div>
+        </div>
+        <div class="lobby-url" id="lobby-url">Loading…</div>
+        <span class="badge badge-navy" style="font-size:0.75rem;">Scan or visit the URL to join</span>
+      </div>
+      <div class="lobby-info">
+        <div>
+          <div class="section-title" style="color:rgba(255,255,255,0.4);margin-bottom:8px;">Welcome to</div>
+          <div class="lobby-headline" id="lobby-quiz-name">Loading…</div>
+        </div>
+        <div class="lobby-count">
+          <strong id="lobby-count">0</strong> players joined
+        </div>
+        <div class="lobby-steps">
+          1. Open the URL or scan the QR code on your phone<br>
+          2. Enter your nickname<br>
+          3. Wait for the quiz to begin
+        </div>
+        <button class="btn btn-primary btn-lg" id="btn-start" disabled onclick="hostStart()">
+          Start Quiz
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUESTION ═══════════════════════════════════════════════════════════ -->
+  <div id="screen-question" class="screen host-screen">
+    <div class="question-layout" style="height:100%;">
+      <div class="question-header">
+        <div class="question-meta">
+          <span class="badge badge-blue" id="q-badge">Q 1 / 10</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="timer-wrap" id="timer-wrap">
+            <svg class="timer-svg" viewBox="0 0 100 100">
+              <circle class="timer-track" cx="50" cy="50" r="45"/>
+              <circle class="timer-progress" id="timer-arc" cx="50" cy="50" r="45"/>
+            </svg>
+            <div class="timer-number" id="timer-num">20</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-secondary" onclick="hostEndQuestion()">End Question</button>
+          </div>
+        </div>
+      </div>
+      <div class="question-text" id="q-text">Question text here</div>
+      <div class="answer-grid" id="q-answers"></div>
+      <div class="answered-bar-wrap">
+        <span class="answered-label">Answers received</span>
+        <div class="answered-bg"><div class="answered-fill" id="answered-fill"></div></div>
+        <span class="answered-count" id="answered-count">0 / 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ REVEAL ═════════════════════════════════════════════════════════════ -->
+  <div id="screen-reveal" class="screen host-screen">
+    <div class="question-layout" style="height:100%;">
+      <div class="question-header">
+        <div class="question-meta">
+          <span class="badge badge-blue" id="rv-badge">Q 1 / 10</span>
+          <span style="color:rgba(255,255,255,0.5);font-size:0.9rem;">Answer Revealed</span>
+        </div>
+        <div class="host-controls">
+          <span id="reveal-auto-label" style="color:rgba(255,255,255,0.4);font-size:0.9rem;">Auto-advancing…</span>
+          <button class="btn btn-primary" onclick="hostNext()">Next →</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center;">
+        <div class="question-text" id="rv-text" style="font-size:1.6rem;margin-bottom:8px;"></div>
+        <div class="answer-grid" id="rv-answers"></div>
+        <div class="reveal-correct-label" id="rv-correct-label"></div>
+      </div>
+      <div class="answered-bar-wrap">
+        <span class="answered-label">Correct answers</span>
+        <div class="answered-bg"><div class="answered-fill" id="rv-correct-fill" style="background:linear-gradient(90deg,#22c55e,#4ade80);"></div></div>
+        <span class="answered-count" id="rv-correct-count"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LEADERBOARD ════════════════════════════════════════════════════════ -->
+  <div id="screen-leaderboard" class="screen host-screen">
+    <div class="leaderboard-layout">
+      <div>
+        <div class="section-title" style="text-align:center;margin-bottom:8px;" id="lb-subtitle">After Question 3</div>
+        <div class="leaderboard-headline">Leaderboard 🏆</div>
+      </div>
+      <div class="leaderboard-list" id="lb-list"></div>
+      <div style="display:flex;align-items:center;gap:20px;">
+        <button class="btn btn-primary btn-lg" onclick="hostNext()">Continue →</button>
+        <span style="color:rgba(255,255,255,0.45);font-size:0.95rem;">Auto-advancing in <strong id="lb-countdown" style="color:rgba(255,255,255,0.75);">15</strong>s</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PODIUM ═════════════════════════════════════════════════════════════ -->
+  <div id="screen-podium" class="screen host-screen">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="podium-layout">
+      <div>
+        <div class="section-title" style="text-align:center;margin-bottom:8px;">Final Results</div>
+        <div class="leaderboard-headline" style="font-size:2.5rem;">🎉 Congratulations! 🎉</div>
+      </div>
+      <div class="podium-stage" id="podium-stage"></div>
+      <div class="podium-rest" id="podium-rest"></div>
+      <button class="btn btn-secondary" onclick="hostReset()">End Session</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/host.js"></script>
+</body>
+</html>

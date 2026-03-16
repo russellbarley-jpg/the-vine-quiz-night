@@ -1,0 +1,291 @@
+/* ── Admin layout ─────────────────────────────────────────────────────────── */
+.admin-body {
+  background: #f0f5ff;
+  min-height: 100dvh;
+  font-family: var(--font, 'Inter', sans-serif);
+  color: var(--text, #0d1b38);
+}
+
+/* ── Navbar ──────────────────────────────────────────────────────────────── */
+.admin-nav {
+  background: var(--navy, #003087);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: 56px;
+  box-shadow: 0 2px 8px rgba(0,48,135,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.admin-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.admin-nav-links {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+}
+
+.admin-nav-link {
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.admin-nav-link:hover,
+.admin-nav-link.active {
+  background: rgba(255,255,255,0.12);
+  color: white;
+}
+
+.admin-nav-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255,255,255,0.8);
+  font-size: 0.875rem;
+}
+
+.admin-nav-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--blue, #0070E0);
+  color: white;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+}
+
+/* ── Main content ────────────────────────────────────────────────────────── */
+.admin-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.admin-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.admin-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--navy, #003087);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.admin-subtitle {
+  color: var(--text-muted, #5a6a85);
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+}
+
+.admin-section-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy, #003087);
+  margin: 0 0 16px;
+}
+
+/* ── Two-column layout ───────────────────────────────────────────────────── */
+.admin-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .admin-two-col { grid-template-columns: 1fr; }
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+.admin-card {
+  background: white;
+  border-radius: var(--radius-lg, 20px);
+  padding: 24px;
+  box-shadow: var(--shadow, 0 4px 24px rgba(0,48,135,0.08));
+  border: 1px solid var(--border, #d0ddf0);
+}
+
+/* ── Quiz cards (dashboard list) ─────────────────────────────────────────── */
+.admin-quiz-card,
+.admin-session-card {
+  background: white;
+  border: 1px solid var(--border, #d0ddf0);
+  border-radius: var(--radius, 12px);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,48,135,0.05);
+  transition: box-shadow 0.15s;
+}
+
+.admin-quiz-card:hover,
+.admin-session-card:hover {
+  box-shadow: 0 4px 16px rgba(0,48,135,0.12);
+}
+
+.admin-quiz-name {
+  font-weight: 700;
+  color: var(--navy, #003087);
+  font-size: 1rem;
+  margin-bottom: 2px;
+}
+
+.admin-quiz-meta {
+  color: var(--text-muted, #5a6a85);
+  font-size: 0.825rem;
+}
+
+.admin-quiz-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ── Question cards ──────────────────────────────────────────────────────── */
+.admin-question-card {
+  background: white;
+  border: 1px solid var(--border, #d0ddf0);
+  border-radius: var(--radius, 12px);
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(0,48,135,0.05);
+}
+
+.admin-question-num {
+  font-weight: 800;
+  color: var(--blue, #0070E0);
+  font-size: 0.9rem;
+  min-width: 28px;
+  padding-top: 2px;
+}
+
+.admin-question-text {
+  font-weight: 600;
+  color: var(--text, #0d1b38);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.admin-question-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.admin-option {
+  font-size: 0.8rem;
+  background: #f0f5ff;
+  border: 1px solid var(--border, #d0ddf0);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--text-muted, #5a6a85);
+}
+
+.admin-option.correct {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+  font-weight: 700;
+}
+
+.admin-question-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted, #5a6a85);
+}
+
+/* ── Form helpers ────────────────────────────────────────────────────────── */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted, #5a6a85);
+  margin-top: 4px;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+/* ── State helpers ───────────────────────────────────────────────────────── */
+.admin-loading,
+.admin-empty {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-muted, #5a6a85);
+  font-size: 0.9rem;
+}
+
+.admin-empty a {
+  color: var(--blue, #0070E0);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.admin-error {
+  color: var(--error, #dc2626);
+  font-size: 0.875rem;
+  padding: 12px;
+}
+
+/* ── Button variants ─────────────────────────────────────────────────────── */
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+.btn-danger {
+  background: transparent;
+  border: 1px solid var(--error, #dc2626);
+  color: var(--error, #dc2626);
+}
+
+.btn-danger:hover {
+  background: var(--error, #dc2626);
+  color: white;
+}

@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.db
+uploads/
+sessions/
+iisnode/
+npm-debug.log*
+*.log
+.claude/

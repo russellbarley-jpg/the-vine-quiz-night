@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IONOS Quiz Platform — Sign In</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="host-body" style="display:flex;align-items:center;justify-content:center;min-height:100dvh;">
+  <div style="max-width:380px;width:100%;padding:24px;">
+    <div style="text-align:center;margin-bottom:32px;">
+      <img src="/newlogot.png" alt="IONOS" style="height:48px;margin-bottom:20px;">
+      <h1 style="color:white;font-size:1.75rem;margin:0 0 8px;">Quiz Platform</h1>
+      <p style="color:rgba(255,255,255,0.5);margin:0;">Sign in to manage quizzes</p>
+    </div>
+
+    <div class="admin-card">
+      <div id="error-msg" style="display:none;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:0.875rem;"></div>
+      <form method="POST" action="/auth/login">
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input id="username" name="username" class="form-input" type="text" autocomplete="username" required autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input id="password" name="password" class="form-input" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg">Sign In</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error')) {
+      const el = document.getElementById('error-msg');
+      el.style.display = 'block';
+      el.textContent = 'Invalid username or password.';
+    }
+  </script>
+</body>
+</html>

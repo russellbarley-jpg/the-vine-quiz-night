@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Platform — Create Quiz</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+
+  <nav class="admin-nav">
+    <div class="admin-nav-brand">
+      <img src="/newlogot.png" alt="IONOS" style="height:36px;">
+      <span>Quiz Platform</span>
+    </div>
+    <div class="admin-nav-links">
+      <a href="/admin/dashboard" class="admin-nav-link">Dashboard</a>
+    </div>
+    <div class="admin-nav-user" id="nav-user">
+      <div class="admin-nav-avatar" id="nav-avatar">?</div>
+      <span id="nav-name"></span>
+      <a href="/auth/logout" class="admin-nav-link" style="margin-left:8px;">Sign out</a>
+    </div>
+  </nav>
+
+  <main class="admin-main" style="max-width:640px;">
+    <div class="admin-header">
+      <h1 class="admin-title">Create Quiz</h1>
+      <a href="/admin/dashboard" class="btn btn-secondary">← Back</a>
+    </div>
+
+    <div class="admin-card">
+      <form id="create-form" onsubmit="createQuiz(event)">
+        <div class="form-group">
+          <label class="form-label" for="quiz-name">Quiz Name *</label>
+          <input id="quiz-name" class="form-input" type="text" placeholder="e.g. IONOS Partner Day 2026" required maxlength="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="quiz-desc">Description</label>
+          <input id="quiz-desc" class="form-input" type="text" placeholder="Optional description" maxlength="250">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="quiz-author">Author / Created by</label>
+          <input id="quiz-author" class="form-input" type="text" placeholder="e.g. John Smith" maxlength="100">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="lb-every">Leaderboard every N questions</label>
+            <input id="lb-every" class="form-input" type="number" value="3" min="1" max="20">
+            <div class="form-hint">Show leaderboard after every Nth question (default: 3)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="time-default">Default time per question (s)</label>
+            <input id="time-default" class="form-input" type="number" value="30" min="5" max="300">
+            <div class="form-hint">Used when a question has no time limit set</div>
+          </div>
+        </div>
+        <div id="create-error" class="error-msg" style="margin-bottom:12px;"></div>
+        <button type="submit" class="btn btn-primary btn-lg btn-full" id="btn-create">Create Quiz</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/js/admin.js"></script>
+  <script>loadUser();</script>
+</body>
+</html>
