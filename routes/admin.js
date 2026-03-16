@@ -60,7 +60,7 @@ router.post('/api/admin/quizzes', ensureAuth, (req, res) => {
     VALUES (?, ?, ?, ?, ?, ?)
   `).run(name.trim(), description || null, author || null, req.session.user.id, n, t);
 
-  res.status(201).json({ id: result.lastInsertRowid });
+  res.status(201).json({ id: Number(result.lastInsertRowid) });
 });
 
 router.get('/api/admin/quizzes/:id', ensureAuth, (req, res) => {

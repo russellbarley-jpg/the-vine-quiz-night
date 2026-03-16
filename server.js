@@ -58,6 +58,13 @@ app.set('io', io);
 // ── Socket.IO ────────────────────────────────────────────────────────────────
 require('./lib/socketHandler')(io);
 
+// ── Error handler ─────────────────────────────────────────────────────────────
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  if (req.path.startsWith('/api/')) return res.status(500).json({ error: err.message });
+  res.status(500).send(err.message);
+});
+
 // ── Start ─────────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3001;
 server.listen(PORT, () => {
