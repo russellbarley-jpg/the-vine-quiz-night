@@ -60,15 +60,17 @@
             <div id="upload-success" style="display:none;color:#16a34a;font-size:0.9rem;margin-bottom:12px;"></div>
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
               <button type="submit" class="btn btn-primary" id="btn-upload">Upload Questions</button>
-              <a href="/template.csv" download class="btn btn-secondary">Download CSV Template</a>
             </div>
           </form>
 
           <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
-            <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">
-              <strong>CSV format:</strong> question, option_a, option_b, option_c, option_d, correct (A/B/C/D or A,C for multi), time_limit (optional)<br>
-              <strong>JSON format:</strong> Array of <code>{"question","options":[4],"correct":0,"timeLimit":30}</code>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">
+              Download a template, fill it in, then upload it above.
             </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <a href="/template.csv" download class="btn btn-secondary">⬇ CSV Template</a>
+              <a href="/template.json" download class="btn btn-secondary">⬇ JSON Template</a>
+            </div>
           </div>
         </div>
 

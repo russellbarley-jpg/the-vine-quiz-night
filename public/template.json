@@ -1,0 +1,20 @@
+[
+  {
+    "question": "What is the capital of France?",
+    "options": ["Berlin", "Madrid", "Paris", "Rome"],
+    "correct": 2,
+    "timeLimit": 30
+  },
+  {
+    "question": "Which of the following are primary colours of light? (Select ALL that apply)",
+    "options": ["Red", "Green", "Blue", "Yellow"],
+    "correct": [0, 1, 2],
+    "timeLimit": 20
+  },
+  {
+    "question": "How many days are in a leap year?",
+    "options": ["364", "365", "366", "367"],
+    "correct": 2,
+    "timeLimit": 30
+  }
+]
