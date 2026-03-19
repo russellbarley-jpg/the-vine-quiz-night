@@ -74,6 +74,32 @@
           </div>
         </div>
 
+        <!-- Manual question entry -->
+        <div class="admin-card" style="margin-top:16px;">
+          <h2 class="admin-section-title" style="margin-bottom:16px;">Add Question Manually</h2>
+          <form id="manual-form" onsubmit="addQuestion(event)">
+            <div class="form-group">
+              <label class="form-label">Question</label>
+              <textarea id="manual-question" class="form-input" rows="2" maxlength="500" required style="resize:vertical;"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Options <span style="font-weight:400;color:var(--text-muted);font-size:0.82rem;">— tick the correct answer(s)</span></label>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="manual-option-row"><span class="manual-opt-letter">A</span><input class="form-input manual-opt-input" type="text" placeholder="Option A" maxlength="200" required><label class="manual-opt-check"><input type="checkbox" name="correct" value="0"> ✓</label></div>
+                <div class="manual-option-row"><span class="manual-opt-letter">B</span><input class="form-input manual-opt-input" type="text" placeholder="Option B" maxlength="200" required><label class="manual-opt-check"><input type="checkbox" name="correct" value="1"> ✓</label></div>
+                <div class="manual-option-row"><span class="manual-opt-letter">C</span><input class="form-input manual-opt-input" type="text" placeholder="Option C" maxlength="200" required><label class="manual-opt-check"><input type="checkbox" name="correct" value="2"> ✓</label></div>
+                <div class="manual-option-row"><span class="manual-opt-letter">D</span><input class="form-input manual-opt-input" type="text" placeholder="Option D" maxlength="200" required><label class="manual-opt-check"><input type="checkbox" name="correct" value="3"> ✓</label></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Time limit (s) <span style="font-weight:400;color:var(--text-muted);font-size:0.82rem;">optional — uses quiz default if blank</span></label>
+              <input id="manual-time" class="form-input" type="number" min="5" max="300" placeholder="e.g. 30">
+            </div>
+            <div id="manual-error" class="error-msg" style="margin-bottom:12px;"></div>
+            <button type="submit" class="btn btn-primary" id="btn-add-q">+ Add Question</button>
+          </form>
+        </div>
+
         <!-- Quiz settings edit -->
         <div class="admin-card" style="margin-top:16px;">
           <h2 class="admin-section-title" style="margin-bottom:16px;">Quiz Settings</h2>
@@ -108,7 +134,10 @@
 
       <!-- Questions list -->
       <section>
-        <h2 class="admin-section-title">Questions <span id="q-count" style="font-weight:400;color:var(--text-muted);"></span></h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <h2 class="admin-section-title" style="margin:0;">Questions <span id="q-count" style="font-weight:400;color:var(--text-muted);"></span></h2>
+          <span style="font-size:0.8rem;color:var(--text-muted);">⠿ Drag to reorder</span>
+        </div>
         <div id="questions-list">
           <div class="admin-loading">Loading questions…</div>
         </div>

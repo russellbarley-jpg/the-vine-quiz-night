@@ -240,9 +240,78 @@ router.delete('/api/admin/sessions/:id', ensureAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-// ── Template CSV download ─────────────────────────────────────────────────────
+// ── Single question add ───────────────────────────────────────────────────────
+router.post('/api/admin/quizzes/:id/questions', ensureAuth, (req, res) => {
+  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=? AND owner_id=?')
+    .get(req.params.id, req.session.user.id);
+  if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
+
+  const { question, option_a, option_b, option_c, option_d, correct, time_limit } = req.body;
+  if (!question || !question.trim()) return res.status(400).json({ error: 'Question text is required.' });
+  if (!option_a || !option_b || !option_c || !option_d) return res.status(400).json({ error: 'All four options are required.' });
+
+  const correctArr = Array.isArray(correct) ? correct.map(Number) : [Number(correct)];
+  if (!correctArr.length || correctArr.some(isNaN)) return res.status(400).json({ error: 'Select at least one correct answer.' });
+
+  const maxPos = db.prepare('SELECT MAX(position) AS mp FROM questions WHERE quiz_id=?').get(req.params.id);
+  const position = (Number(maxPos.mp) || 0) + 1;
+
+  const result = db.prepare(`
+    INSERT INTO questions (quiz_id, position, question, option_a, option_b, option_c, option_d, correct, time_limit)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(quiz.id, position, question.trim(), option_a, option_b, option_c, option_d,
+         JSON.stringify(correctArr), time_limit ? Number(time_limit) : null);
+
+  res.status(201).json({ id: Number(result.lastInsertRowid), position });
+});
+
+// ── Single question delete ────────────────────────────────────────────────────
+router.delete('/api/admin/questions/:id', ensureAuth, (req, res) => {
+  const q = db.prepare(`
+    SELECT qs.id, qs.quiz_id FROM questions qs
+    JOIN quizzes qz ON qz.id = qs.quiz_id
+    WHERE qs.id=? AND qz.owner_id=?
+  `).get(req.params.id, req.session.user.id);
+  if (!q) return res.status(404).json({ error: 'Question not found.' });
+
+  db.prepare('DELETE FROM questions WHERE id=?').run(req.params.id);
+
+  // Renumber remaining
+  const remaining = db.prepare('SELECT id FROM questions WHERE quiz_id=? ORDER BY position').all(q.quiz_id);
+  remaining.forEach((r, i) => db.prepare('UPDATE questions SET position=? WHERE id=?').run(i + 1, r.id));
+
+  res.json({ ok: true });
+});
+
+// ── Reorder questions ─────────────────────────────────────────────────────────
+router.put('/api/admin/quizzes/:id/reorder', ensureAuth, (req, res) => {
+  const quiz = db.prepare('SELECT id FROM quizzes WHERE id=? AND owner_id=?')
+    .get(req.params.id, req.session.user.id);
+  if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
+
+  const { order } = req.body;
+  if (!Array.isArray(order)) return res.status(400).json({ error: 'order must be an array.' });
+
+  db.exec('BEGIN');
+  try {
+    order.forEach((id, i) => {
+      db.prepare('UPDATE questions SET position=? WHERE id=? AND quiz_id=?').run(i + 1, id, quiz.id);
+    });
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+  res.json({ ok: true });
+});
+
+// ── Template downloads ────────────────────────────────────────────────────────
 router.get('/template.csv', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/template.csv'));
+});
+
+router.get('/template.json', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/template.json'));
 });
 
 module.exports = router;

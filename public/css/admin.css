@@ -272,6 +272,64 @@
   padding: 12px;
 }
 
+/* ── Drag & drop ─────────────────────────────────────────────────────────── */
+.drag-handle {
+  font-size: 1.2rem;
+  color: var(--border, #d0ddf0);
+  cursor: grab;
+  padding: 0 4px;
+  align-self: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.drag-handle:active { cursor: grabbing; }
+
+.admin-question-card.dragging {
+  opacity: 0.4;
+}
+
+.admin-question-card.drag-over {
+  border-color: var(--blue, #0070E0);
+  background: #f0f8ff;
+}
+
+/* ── Manual question form ────────────────────────────────────────────────── */
+.manual-option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manual-opt-letter {
+  font-weight: 700;
+  color: var(--blue, #0070E0);
+  min-width: 18px;
+  font-size: 0.9rem;
+}
+
+.manual-opt-input {
+  flex: 1;
+  margin-bottom: 0 !important;
+}
+
+.manual-opt-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: #15803d;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  background: #f0fdf4;
+}
+
+.manual-opt-check input[type="checkbox"] { cursor: pointer; }
+
 /* ── Button variants ─────────────────────────────────────────────────────── */
 .btn-sm {
   padding: 6px 14px;

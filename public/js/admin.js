@@ -150,14 +150,17 @@ function loadQuizDetail(quizId) {
 function renderQuestions(questions) {
   const el = document.getElementById('questions-list');
   if (!questions.length) {
-    el.innerHTML = '<div class="admin-empty">No questions yet. Upload a CSV or JSON file.</div>';
+    el.innerHTML = '<div class="admin-empty">No questions yet. Upload a file or add one manually.</div>';
     return;
   }
   el.innerHTML = questions.map(q => {
     const correctArr = Array.isArray(q.correct) ? q.correct : [q.correct];
     const correctLetters = correctArr.map(i => letters[i]).join(', ');
     return `
-      <div class="admin-question-card">
+      <div class="admin-question-card" draggable="true" data-id="${q.id}"
+           ondragstart="onDragStart(event)" ondragover="onDragOver(event)"
+           ondrop="onDrop(event)" ondragend="onDragEnd(event)">
+        <div class="drag-handle">⠿</div>
         <div class="admin-question-num">Q${q.position}</div>
         <div class="admin-question-body">
           <div class="admin-question-text">${escHtml(q.question)}</div>
@@ -168,9 +171,112 @@ function renderQuestions(questions) {
           </div>
           <div class="admin-question-meta">✓ ${correctLetters}${q.time_limit ? ` · ${q.time_limit}s` : ''}</div>
         </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})" style="align-self:center;flex-shrink:0;">✕</button>
       </div>
     `;
   }).join('');
+}
+
+// ── Manual question add ────────────────────────────────────────────────────────
+function addQuestion(e) {
+  e.preventDefault();
+  const quizId  = window.location.pathname.split('/').pop();
+  const errEl   = document.getElementById('manual-error');
+  const btn     = document.getElementById('btn-add-q');
+  errEl.textContent = '';
+
+  const question = document.getElementById('manual-question').value.trim();
+  const inputs   = document.querySelectorAll('.manual-opt-input');
+  const options  = [...inputs].map(i => i.value.trim());
+  const correct  = [...document.querySelectorAll('input[name="correct"]:checked')].map(c => Number(c.value));
+
+  if (!correct.length) { errEl.textContent = 'Please tick at least one correct answer.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Adding…';
+
+  fetch(`/api/admin/quizzes/${quizId}/questions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      question,
+      option_a: options[0], option_b: options[1], option_c: options[2], option_d: options[3],
+      correct,
+      time_limit: document.getElementById('manual-time').value || null,
+    }),
+  })
+    .then(r => r.json())
+    .then(data => {
+      btn.disabled = false;
+      btn.textContent = '+ Add Question';
+      if (data.error) { errEl.textContent = data.error; return; }
+      document.getElementById('manual-form').reset();
+      loadQuizDetail(quizId);
+    })
+    .catch(() => {
+      btn.disabled = false;
+      btn.textContent = '+ Add Question';
+      errEl.textContent = 'Failed to add question.';
+    });
+}
+
+// ── Delete question ────────────────────────────────────────────────────────────
+function deleteQuestion(id) {
+  if (!confirm('Delete this question?')) return;
+  const quizId = window.location.pathname.split('/').pop();
+  fetch(`/api/admin/questions/${id}`, { method: 'DELETE' })
+    .then(() => loadQuizDetail(quizId))
+    .catch(() => alert('Failed to delete question.'));
+}
+
+// ── Drag & drop reorder ────────────────────────────────────────────────────────
+let _dragSrcId = null;
+
+function onDragStart(e) {
+  _dragSrcId = e.currentTarget.dataset.id;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function onDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.admin-question-card').forEach(c => c.classList.remove('drag-over'));
+  if (e.currentTarget.dataset.id !== _dragSrcId) e.currentTarget.classList.add('drag-over');
+}
+
+function onDrop(e) {
+  e.preventDefault();
+  const targetId = e.currentTarget.dataset.id;
+  if (!targetId || targetId === _dragSrcId) return;
+
+  const container = document.getElementById('questions-list');
+  const cards     = [...container.querySelectorAll('.admin-question-card')];
+  const srcCard   = cards.find(c => c.dataset.id === _dragSrcId);
+  const tgtCard   = cards.find(c => c.dataset.id === targetId);
+
+  const srcIdx = cards.indexOf(srcCard);
+  const tgtIdx = cards.indexOf(tgtCard);
+  if (srcIdx < tgtIdx) container.insertBefore(srcCard, tgtCard.nextSibling);
+  else                 container.insertBefore(srcCard, tgtCard);
+
+  // Update Q numbers in DOM
+  [...container.querySelectorAll('.admin-question-card')].forEach((c, i) => {
+    c.querySelector('.admin-question-num').textContent = `Q${i + 1}`;
+  });
+
+  // Persist new order
+  const quizId  = window.location.pathname.split('/').pop();
+  const newOrder = [...container.querySelectorAll('.admin-question-card')].map(c => c.dataset.id);
+  fetch(`/api/admin/quizzes/${quizId}/reorder`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order: newOrder }),
+  });
+}
+
+function onDragEnd(e) {
+  document.querySelectorAll('.admin-question-card').forEach(c => c.classList.remove('dragging', 'drag-over'));
 }
 
 function saveSettings(e) {
