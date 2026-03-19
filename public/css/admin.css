@@ -330,6 +330,18 @@
 
 .manual-opt-check input[type="checkbox"] { cursor: pointer; }
 
+/* ── Button overrides for light admin background ─────────────────────────── */
+.admin-body .btn-secondary {
+  background: white;
+  color: var(--navy, #003087);
+  border: 1px solid var(--border, #d0ddf0);
+}
+
+.admin-body .btn-secondary:hover:not(:disabled) {
+  background: #f0f5ff;
+  border-color: var(--blue, #0070E0);
+}
+
 /* ── Button variants ─────────────────────────────────────────────────────── */
 .btn-sm {
   padding: 6px 14px;
