@@ -357,9 +357,8 @@ function _doLaunch(quizId) {
       if (data.error) { alert(data.error); return; }
       currentSessionUrl = data.joinUrl;
       currentSessionId  = data.sessionId;
-      document.getElementById('modal-qr').src  = data.qrDataUrl;
-      document.getElementById('modal-url').textContent = data.joinUrl;
-      document.getElementById('modal-overlay').style.display = 'flex';
+      window.open(`/host/${data.sessionId}`, '_blank');
+      if (typeof loadSessions === 'function') loadSessions();
     })
     .catch(() => alert('Failed to create session.'));
 }

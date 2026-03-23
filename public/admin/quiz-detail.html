@@ -30,8 +30,9 @@
         <h1 class="admin-title" id="quiz-title">Loading…</h1>
         <p class="admin-subtitle" id="quiz-meta"></p>
       </div>
-      <div style="display:flex;gap:12px;">
+      <div style="display:flex;gap:12px;align-items:center;">
         <a href="/admin/dashboard" class="btn btn-secondary">← Back</a>
+        <a href="#quiz-settings" class="btn btn-secondary" title="Quiz Settings">⚙</a>
         <button class="btn btn-primary btn-lg" id="btn-launch" onclick="launchSession()" disabled>
           🚀 Launch Session
         </button>
@@ -101,7 +102,7 @@
         </div>
 
         <!-- Quiz settings edit -->
-        <div class="admin-card" style="margin-top:16px;">
+        <div id="quiz-settings" class="admin-card" style="margin-top:16px;">
           <h2 class="admin-section-title" style="margin-bottom:16px;">Quiz Settings</h2>
           <form id="settings-form" onsubmit="saveSettings(event)">
             <div class="form-group">

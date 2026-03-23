@@ -1,0 +1,11 @@
+node_modules
+.git
+.env
+*.db
+*.db-shm
+*.db-wal
+sessions/
+uploads/
+iisnode/
+.claude/
+npm-debug.log*
