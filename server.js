@@ -14,7 +14,17 @@ const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
 
 // ── DB (auto-creates file + schema on first run) ─────────────────────────────
-require('./db/database');
+const db = require('./db/database');
+
+// ── Ensure shared guest user exists ──────────────────────────────────────────
+let sharedUser = db.prepare("SELECT id FROM users WHERE google_id = 'shared_guest'").get();
+if (!sharedUser) {
+  const result = db.prepare(
+    "INSERT INTO users (google_id, email, display_name) VALUES ('shared_guest', 'guest@local', 'Guest')"
+  ).run();
+  sharedUser = { id: Number(result.lastInsertRowid) };
+}
+const SHARED_USER_ID = sharedUser.id;
 
 // ── Express app ──────────────────────────────────────────────────────────────
 const app    = express();
@@ -33,9 +43,19 @@ app.use(session({
   store: new FileStore({ path: sessionDir, ttl: 86400 * 7, reapInterval: 3600 }),
   secret: process.env.SESSION_SECRET || 'change-me-in-production',
   resave: false,
-  saveUninitialized: false,
+  saveUninitialized: true,
   cookie: { maxAge: 1000 * 60 * 60 * 24 * 7 },
 }));
+
+// ── Auto-session: every visitor is a standard user ───────────────────────────
+app.use((req, res, next) => {
+  if (!req.session.initialized) {
+    req.session.initialized = true;
+    req.session.role = 'user';
+    req.session.user = { id: SHARED_USER_ID, display_name: 'Guest' };
+  }
+  next();
+});
 
 // ── Routes ───────────────────────────────────────────────────────────────────
 app.use('/', require('./routes/auth'));
@@ -44,12 +64,7 @@ app.use('/', require('./routes/admin'));
 
 // ── Root redirect ─────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
-  if (req.session && req.session.authenticated) return res.redirect('/admin/dashboard');
-  res.redirect('/login');
-});
-
-app.get('/login', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'login.html'));
+  res.redirect('/admin/dashboard');
 });
 
 // ── Expose io to routes ───────────────────────────────────────────────────────

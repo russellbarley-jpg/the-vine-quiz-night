@@ -3,18 +3,98 @@
 const letters = ['A','B','C','D'];
 let currentSessionUrl = '';
 let currentSessionId  = '';
+let currentRole       = 'user';
 
 // ── Auth / User ───────────────────────────────────────────────────────────────
 function loadUser() {
   fetch('/auth/me')
-    .then(r => r.ok ? r.json() : null)
+    .then(r => r.json())
     .then(user => {
       if (!user) return;
-      const name = document.getElementById('nav-name');
-      const avatar = document.getElementById('nav-avatar');
-      if (name)   name.textContent   = user.display_name;
-      if (avatar) avatar.textContent = user.display_name.charAt(0).toUpperCase();
+      currentRole = user.role || 'user';
+      const adminBtn = document.getElementById('admin-btn');
+      if (adminBtn) {
+        if (currentRole === 'admin') {
+          adminBtn.textContent = '🔓 Exit Admin';
+          adminBtn.onclick = adminLogout;
+          adminBtn.className = 'btn btn-danger btn-sm';
+        } else {
+          adminBtn.textContent = '🔒 Admin';
+          adminBtn.onclick = showAdminModal;
+          adminBtn.className = 'btn btn-secondary btn-sm';
+        }
+      }
+      if (typeof loadQuizzes   === 'function') loadQuizzes();
+      if (typeof loadSessions  === 'function') loadSessions();
+      if (typeof loadQuizDetail === 'function') {
+        const quizId = window.location.pathname.split('/').pop();
+        loadQuizDetail(quizId);
+      }
     });
+}
+
+// ── Admin modal ───────────────────────────────────────────────────────────────
+function showAdminModal() {
+  const overlay = document.createElement('div');
+  overlay.id = 'admin-modal-overlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:center;justify-content:center;';
+  const box = document.createElement('div');
+  box.style.cssText = 'background:white;padding:32px;border-radius:16px;max-width:360px;width:90%;text-align:center;';
+  box.innerHTML = '<h2 style="margin-bottom:16px;color:#003087;">Admin Login</h2>';
+  const input = document.createElement('input');
+  input.type = 'password';
+  input.id = 'admin-pw-input';
+  input.placeholder = 'Admin password';
+  input.style.cssText = 'width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:1rem;margin-bottom:12px;box-sizing:border-box;';
+  const errEl = document.createElement('div');
+  errEl.id = 'admin-pw-error';
+  errEl.style.cssText = 'color:#dc2626;font-size:0.85rem;margin-bottom:12px;min-height:1.2em;';
+  const btns = document.createElement('div');
+  btns.style.cssText = 'display:flex;gap:12px;';
+  const cancelBtn = document.createElement('button');
+  cancelBtn.textContent = 'Cancel';
+  cancelBtn.style.cssText = 'flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;cursor:pointer;background:white;';
+  cancelBtn.onclick = closeAdminModal;
+  const loginBtn = document.createElement('button');
+  loginBtn.textContent = 'Login';
+  loginBtn.style.cssText = 'flex:1;padding:10px;background:#0070E0;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:700;';
+  loginBtn.onclick = submitAdminLogin;
+  btns.appendChild(cancelBtn);
+  btns.appendChild(loginBtn);
+  box.appendChild(input);
+  box.appendChild(errEl);
+  box.appendChild(btns);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  input.focus();
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submitAdminLogin(); });
+}
+
+function closeAdminModal() {
+  const el = document.getElementById('admin-modal-overlay');
+  if (el) el.remove();
+}
+
+function submitAdminLogin() {
+  const pw = document.getElementById('admin-pw-input').value;
+  fetch('/auth/admin-login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pw }),
+  })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) {
+        document.getElementById('admin-pw-error').textContent = data.error;
+        return;
+      }
+      closeAdminModal();
+      loadUser();
+    });
+}
+
+function adminLogout() {
+  fetch('/auth/admin-logout', { method: 'POST' }).then(() => loadUser());
 }
 
 // ── Dashboard — Quizzes ───────────────────────────────────────────────────────
@@ -44,7 +124,7 @@ function loadQuizzes() {
           <div class="admin-quiz-actions">
             ${q.question_count > 0 ? `<button class="btn btn-primary btn-sm" onclick="launchSessionFromDashboard(${q.id})">🚀 Launch</button>` : ''}
             <a href="/admin/quizzes/${q.id}" class="btn btn-secondary btn-sm">Manage</a>
-            <button class="btn btn-danger btn-sm" onclick="deleteQuiz(${q.id}, '${escHtml(q.name)}')">Delete</button>
+            ${currentRole === 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteQuiz(${q.id}, '${escHtml(q.name)}')">Delete</button>` : ''}
           </div>
         </div>
       `).join('');
@@ -80,7 +160,7 @@ function loadSessions() {
           </div>
           <div class="admin-quiz-actions">
             <a href="/host/${s.id}" target="_blank" class="btn btn-primary btn-sm">Host Screen</a>
-            <button class="btn btn-danger btn-sm" onclick="endSession('${s.id}')">End</button>
+            ${currentRole === 'admin' ? `<button class="btn btn-danger btn-sm" onclick="endSession('${s.id}')">End</button>` : ''}
           </div>
         </div>
       `).join('');
@@ -179,7 +259,7 @@ function renderQuestions(questions) {
           </div>
           <div class="admin-question-meta">✓ ${correctLetters}${q.time_limit ? ` · ${q.time_limit}s` : ''}</div>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})" style="align-self:center;flex-shrink:0;">✕</button>
+        ${currentRole === 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})" style="align-self:center;flex-shrink:0;">✕</button>` : ''}
       </div>
     `;
   }).join('');

@@ -5,7 +5,7 @@ const path         = require('path');
 const multer       = require('multer');
 const { v4: uuidv4 } = require('uuid');
 const db           = require('../db/database');
-const { ensureAuth } = require('../lib/auth');
+const { ensureAuth, ensureAdmin } = require('../lib/auth');
 const { parseCSV }  = require('../lib/csvParser');
 const { parseJSON } = require('../lib/jsonParser');
 const { generate: generateQR } = require('../lib/qrHelper');
@@ -41,10 +41,9 @@ router.get('/api/admin/quizzes', ensureAuth, (req, res) => {
     SELECT q.*, COUNT(qs.id) AS question_count
     FROM quizzes q
     LEFT JOIN questions qs ON qs.quiz_id = q.id
-    WHERE q.owner_id = ?
     GROUP BY q.id
     ORDER BY q.created_at DESC
-  `).all(req.session.user.id);
+  `).all();
   res.json(quizzes);
 });
 
@@ -64,8 +63,8 @@ router.post('/api/admin/quizzes', ensureAuth, (req, res) => {
 });
 
 router.get('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
-  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=? AND owner_id=?')
-    .get(req.params.id, req.session.user.id);
+  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=?')
+    .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
 
   const questions = db.prepare(
@@ -83,8 +82,8 @@ router.get('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
 });
 
 router.put('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
-  const quiz = db.prepare('SELECT id FROM quizzes WHERE id=? AND owner_id=?')
-    .get(req.params.id, req.session.user.id);
+  const quiz = db.prepare('SELECT id FROM quizzes WHERE id=?')
+    .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
 
   const { name, description, author, leaderboard_every_n, time_limit_default } = req.body;
@@ -100,9 +99,9 @@ router.put('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-router.delete('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
-  const quiz = db.prepare('SELECT id FROM quizzes WHERE id=? AND owner_id=?')
-    .get(req.params.id, req.session.user.id);
+router.delete('/api/admin/quizzes/:id', ensureAdmin, (req, res) => {
+  const quiz = db.prepare('SELECT id FROM quizzes WHERE id=?')
+    .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
   db.prepare('DELETE FROM quizzes WHERE id=?').run(req.params.id);
   res.json({ ok: true });
@@ -110,8 +109,8 @@ router.delete('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
 
 // ── Question upload ───────────────────────────────────────────────────────────
 router.post('/api/admin/quizzes/:id/upload', ensureAuth, upload.single('file'), (req, res) => {
-  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=? AND owner_id=?')
-    .get(req.params.id, req.session.user.id);
+  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=?')
+    .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
   if (!req.file)  return res.status(400).json({ error: 'No file uploaded.' });
 
@@ -154,8 +153,8 @@ router.post('/api/admin/quizzes/:id/upload', ensureAuth, upload.single('file'), 
 
 // ── Sessions API ──────────────────────────────────────────────────────────────
 router.post('/api/admin/quizzes/:id/sessions', ensureAuth, async (req, res) => {
-  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=? AND owner_id=?')
-    .get(req.params.id, req.session.user.id);
+  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=?')
+    .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
 
   const questions = db.prepare('SELECT * FROM questions WHERE quiz_id=? ORDER BY position').all(quiz.id);
@@ -198,10 +197,10 @@ router.get('/api/admin/sessions', ensureAuth, (req, res) => {
     SELECT s.*, q.name AS quiz_name
     FROM game_sessions s
     JOIN quizzes q ON q.id = s.quiz_id
-    WHERE s.created_by=? AND s.status != 'finished'
+    WHERE s.status != 'finished'
     ORDER BY s.created_at DESC
     LIMIT 50
-  `).all(req.session.user.id);
+  `).all();
 
   const withCounts = sessions.map(s => ({
     ...s,
@@ -215,8 +214,8 @@ router.get('/api/admin/sessions/:id', ensureAuth, (req, res) => {
     SELECT s.*, q.name AS quiz_name
     FROM game_sessions s
     JOIN quizzes q ON q.id = s.quiz_id
-    WHERE s.id=? AND s.created_by=?
-  `).get(req.params.id, req.session.user.id);
+    WHERE s.id=?
+  `).get(req.params.id);
   if (!session) return res.status(404).json({ error: 'Session not found.' });
 
   const live = sessionStore.get(req.params.id);
@@ -227,9 +226,9 @@ router.get('/api/admin/sessions/:id', ensureAuth, (req, res) => {
   });
 });
 
-router.delete('/api/admin/sessions/:id', ensureAuth, (req, res) => {
-  const session = db.prepare('SELECT id FROM game_sessions WHERE id=? AND created_by=?')
-    .get(req.params.id, req.session.user.id);
+router.delete('/api/admin/sessions/:id', ensureAdmin, (req, res) => {
+  const session = db.prepare('SELECT id FROM game_sessions WHERE id=?')
+    .get(req.params.id);
   if (!session) return res.status(404).json({ error: 'Session not found.' });
 
   // resetSession will be called via socketHandler; here just mark DB + remove from store
@@ -242,8 +241,8 @@ router.delete('/api/admin/sessions/:id', ensureAuth, (req, res) => {
 
 // ── Single question add ───────────────────────────────────────────────────────
 router.post('/api/admin/quizzes/:id/questions', ensureAuth, (req, res) => {
-  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=? AND owner_id=?')
-    .get(req.params.id, req.session.user.id);
+  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=?')
+    .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
 
   const { question, option_a, option_b, option_c, option_d, correct, time_limit } = req.body;
@@ -269,9 +268,8 @@ router.post('/api/admin/quizzes/:id/questions', ensureAuth, (req, res) => {
 router.delete('/api/admin/questions/:id', ensureAuth, (req, res) => {
   const q = db.prepare(`
     SELECT qs.id, qs.quiz_id FROM questions qs
-    JOIN quizzes qz ON qz.id = qs.quiz_id
-    WHERE qs.id=? AND qz.owner_id=?
-  `).get(req.params.id, req.session.user.id);
+    WHERE qs.id=?
+  `).get(req.params.id);
   if (!q) return res.status(404).json({ error: 'Question not found.' });
 
   db.prepare('DELETE FROM questions WHERE id=?').run(req.params.id);
@@ -285,8 +283,8 @@ router.delete('/api/admin/questions/:id', ensureAuth, (req, res) => {
 
 // ── Reorder questions ─────────────────────────────────────────────────────────
 router.put('/api/admin/quizzes/:id/reorder', ensureAuth, (req, res) => {
-  const quiz = db.prepare('SELECT id FROM quizzes WHERE id=? AND owner_id=?')
-    .get(req.params.id, req.session.user.id);
+  const quiz = db.prepare('SELECT id FROM quizzes WHERE id=?')
+    .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
 
   const { order } = req.body;
