@@ -136,7 +136,7 @@ function loadQuizzes() {
 
 function deleteQuiz(id, name) {
   if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
-  fetch(`/api/admin/quizzes/${id}`, { method: 'DELETE' })
+  fetch(`/api/admin/quizzes/${id}/delete`, { method: 'POST' })
     .then(r => r.json())
     .then(() => loadQuizzes())
     .catch(() => alert('Failed to delete quiz.'));
@@ -169,7 +169,7 @@ function loadSessions() {
 
 function endSession(id) {
   if (!confirm('End this session?')) return;
-  fetch(`/api/admin/sessions/${id}`, { method: 'DELETE' })
+  fetch(`/api/admin/sessions/${id}/delete`, { method: 'POST' })
     .then(() => loadSessions())
     .catch(() => alert('Failed to end session.'));
 }
@@ -312,7 +312,7 @@ function addQuestion(e) {
 function deleteQuestion(id) {
   if (!confirm('Delete this question?')) return;
   const quizId = window.location.pathname.split('/').pop();
-  fetch(`/api/admin/questions/${id}`, { method: 'DELETE' })
+  fetch(`/api/admin/questions/${id}/delete`, { method: 'POST' })
     .then(() => loadQuizDetail(quizId))
     .catch(() => alert('Failed to delete question.'));
 }
@@ -357,7 +357,7 @@ function onDrop(e) {
   const quizId  = window.location.pathname.split('/').pop();
   const newOrder = [...container.querySelectorAll('.admin-question-card')].map(c => c.dataset.id);
   fetch(`/api/admin/quizzes/${quizId}/reorder`, {
-    method: 'PUT',
+    method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ order: newOrder }),
   });
@@ -370,8 +370,8 @@ function onDragEnd(e) {
 function saveSettings(e) {
   e.preventDefault();
   const quizId = window.location.pathname.split('/').pop();
-  fetch(`/api/admin/quizzes/${quizId}`, {
-    method: 'PUT',
+  fetch(`/api/admin/quizzes/${quizId}/update`, {
+    method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       name:               document.getElementById('edit-name').value,

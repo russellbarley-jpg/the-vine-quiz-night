@@ -81,7 +81,7 @@ router.get('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
   res.json({ ...quiz, questions: qs });
 });
 
-router.put('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
+router.post('/api/admin/quizzes/:id/update', ensureAuth, (req, res) => {
   const quiz = db.prepare('SELECT id FROM quizzes WHERE id=?')
     .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
@@ -99,7 +99,7 @@ router.put('/api/admin/quizzes/:id', ensureAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-router.delete('/api/admin/quizzes/:id', ensureAdmin, (req, res) => {
+router.post('/api/admin/quizzes/:id/delete', ensureAdmin, (req, res) => {
   const quiz = db.prepare('SELECT id FROM quizzes WHERE id=?')
     .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
@@ -226,7 +226,7 @@ router.get('/api/admin/sessions/:id', ensureAuth, (req, res) => {
   });
 });
 
-router.delete('/api/admin/sessions/:id', ensureAdmin, (req, res) => {
+router.post('/api/admin/sessions/:id/delete', ensureAdmin, (req, res) => {
   const session = db.prepare('SELECT id FROM game_sessions WHERE id=?')
     .get(req.params.id);
   if (!session) return res.status(404).json({ error: 'Session not found.' });
@@ -265,7 +265,7 @@ router.post('/api/admin/quizzes/:id/questions', ensureAuth, (req, res) => {
 });
 
 // ── Single question delete ────────────────────────────────────────────────────
-router.delete('/api/admin/questions/:id', ensureAuth, (req, res) => {
+router.post('/api/admin/questions/:id/delete', ensureAuth, (req, res) => {
   const q = db.prepare(`
     SELECT qs.id, qs.quiz_id FROM questions qs
     WHERE qs.id=?
@@ -282,7 +282,7 @@ router.delete('/api/admin/questions/:id', ensureAuth, (req, res) => {
 });
 
 // ── Reorder questions ─────────────────────────────────────────────────────────
-router.put('/api/admin/quizzes/:id/reorder', ensureAuth, (req, res) => {
+router.post('/api/admin/quizzes/:id/reorder', ensureAuth, (req, res) => {
   const quiz = db.prepare('SELECT id FROM quizzes WHERE id=?')
     .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
