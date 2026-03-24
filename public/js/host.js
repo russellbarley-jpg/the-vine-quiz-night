@@ -20,7 +20,11 @@ socket.on('state', (state) => {
 });
 
 socket.on('session_error', ({ message }) => {
-  document.body.innerHTML = `<div style="color:white;text-align:center;padding:4rem;font-size:1.5rem;">${message}</div>`;
+  const div = document.createElement('div');
+  div.style.cssText = 'color:white;text-align:center;padding:4rem;font-size:1.5rem;';
+  div.textContent = message;
+  document.body.innerHTML = '';
+  document.body.appendChild(div);
 });
 
 // ─── Host Controls ────────────────────────────────────────────────────────────

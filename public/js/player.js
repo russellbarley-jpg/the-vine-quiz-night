@@ -122,17 +122,20 @@ function renderQuestion(state) {
   }
 
   const grid = document.getElementById('player-answers');
-  grid.innerHTML = q.options.map((opt, i) => `
-    <button
-      class="player-answer-btn opt-${letters[i].toLowerCase()} ${hasAnswered ? 'disabled' : ''}"
-      id="answer-btn-${i}"
-      onclick="${isMultiMode ? `toggleAnswer(${i})` : `submitAnswer(${i})`}"
-      ${hasAnswered ? 'disabled' : ''}
-    >
-      <div class="player-answer-letter">${letters[i]}</div>
-      ${escHtml(opt)}
-    </button>
-  `).join('');
+  grid.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = `player-answer-btn opt-${letters[i].toLowerCase()}${hasAnswered ? ' disabled' : ''}`;
+    btn.id = `answer-btn-${i}`;
+    if (hasAnswered) btn.disabled = true;
+    btn.addEventListener('click', () => isMultiMode ? toggleAnswer(i) : submitAnswer(i));
+    const letterDiv = document.createElement('div');
+    letterDiv.className = 'player-answer-letter';
+    letterDiv.textContent = letters[i];
+    btn.appendChild(letterDiv);
+    btn.appendChild(document.createTextNode(opt));
+    grid.appendChild(btn);
+  });
 
   const existingConfirm = document.getElementById('multi-confirm-area');
   if (existingConfirm) existingConfirm.remove();

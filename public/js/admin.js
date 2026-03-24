@@ -24,7 +24,15 @@ function loadQuizzes() {
     .then(quizzes => {
       const el = document.getElementById('quiz-list');
       if (!quizzes.length) {
-        el.innerHTML = '<div class="admin-empty">No quizzes yet. <a href="/admin/quizzes/create">Create one →</a></div>';
+        el.textContent = '';
+        const msg = document.createElement('div');
+        msg.className = 'admin-empty';
+        msg.textContent = 'No quizzes yet. ';
+        const link = document.createElement('a');
+        link.href = '/admin/quizzes/create';
+        link.textContent = 'Create one →';
+        msg.appendChild(link);
+        el.appendChild(msg);
         return;
       }
       el.innerHTML = quizzes.map(q => `
