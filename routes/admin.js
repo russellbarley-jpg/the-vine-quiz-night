@@ -104,6 +104,7 @@ router.post('/api/admin/quizzes/:id/delete', ensureAdmin, (req, res) => {
     .get(req.params.id);
   if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
   db.prepare('DELETE FROM game_sessions WHERE quiz_id=?').run(req.params.id);
+  db.prepare('DELETE FROM questions WHERE quiz_id=?').run(req.params.id);
   db.prepare('DELETE FROM quizzes WHERE id=?').run(req.params.id);
   res.json({ ok: true });
 });

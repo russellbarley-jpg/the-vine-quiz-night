@@ -31,7 +31,6 @@
         <p class="admin-subtitle" id="quiz-meta"></p>
       </div>
       <div style="display:flex;gap:12px;align-items:center;">
-        <a href="#quiz-settings" class="btn btn-secondary" title="Quiz Settings">⚙</a>
         <a href="/admin/dashboard" class="btn btn-primary btn-lg">✓ Save &amp; Back to Dashboard</a>
       </div>
     </div>
@@ -98,36 +97,6 @@
           </form>
         </div>
 
-        <!-- Quiz settings edit -->
-        <div id="quiz-settings" class="admin-card" style="margin-top:16px;">
-          <h2 class="admin-section-title" style="margin-bottom:16px;">Quiz Settings</h2>
-          <form id="settings-form" onsubmit="saveSettings(event)">
-            <div class="form-group">
-              <label class="form-label">Quiz Name</label>
-              <input id="edit-name" class="form-input" type="text" maxlength="100" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Description</label>
-              <input id="edit-desc" class="form-input" type="text" maxlength="250">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Author / Created by</label>
-              <input id="edit-author" class="form-input" type="text" maxlength="100">
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Leaderboard every N questions</label>
-                <input id="edit-lb" class="form-input" type="number" min="1" max="20">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Default time (s)</label>
-                <input id="edit-time" class="form-input" type="number" min="5" max="300">
-              </div>
-            </div>
-            <button type="submit" class="btn btn-secondary">Save Settings</button>
-            <span id="settings-saved" style="display:none;color:#16a34a;font-size:0.85rem;margin-left:12px;">Saved!</span>
-          </form>
-        </div>
       </section>
 
       <!-- Questions list -->
