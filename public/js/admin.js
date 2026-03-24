@@ -26,8 +26,9 @@ function loadUser() {
       }
       if (typeof loadQuizzes   === 'function') loadQuizzes();
       if (typeof loadSessions  === 'function') loadSessions();
-      if (typeof loadQuizDetail === 'function') {
-        const quizId = window.location.pathname.split('/').pop();
+      const path = window.location.pathname;
+      if (path.startsWith('/admin/quizzes/') && path !== '/admin/quizzes/create') {
+        const quizId = path.split('/').pop();
         loadQuizDetail(quizId);
       }
     });
