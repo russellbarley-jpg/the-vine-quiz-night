@@ -3,18 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quiz Host</title>
+  <title>The Vine Quiz Night — Host</title>
   <link rel="stylesheet" href="/css/styles.css">
   <style>
     body { overflow: hidden; }
-    .host-screen { position: fixed; inset: 0; padding: 70px 48px 32px; }
+    .host-screen { position: fixed; inset: 0; padding: 70px 48px 32px; overflow-y: auto; }
+    @media (max-width: 700px) {
+      .host-screen { padding: 66px 16px 16px; }
+      .host-topbar { padding: 10px 16px; height: 52px; }
+      .lobby-layout { grid-template-columns: 1fr; gap: 20px; }
+      .lobby-qr-card { padding: 20px; }
+      .lobby-qr-card img { width: 160px; height: 160px; }
+      .lobby-headline { font-size: 1.6rem; }
+      .lobby-count strong { font-size: 2.5rem; }
+      .question-text { font-size: 1.3rem; }
+      .answer-grid { grid-template-columns: 1fr; gap: 10px; }
+      .answer-tile { font-size: 1rem; padding: 14px 16px; }
+      .timer-wrap { width: 72px; height: 72px; }
+      .timer-svg { width: 72px; height: 72px; }
+      .timer-number { font-size: 1.5rem; }
+      .question-layout { gap: 16px; }
+      .leaderboard-headline { font-size: 2rem; }
+      .lb-entry { padding: 10px 14px; }
+      .lb-nickname { font-size: 1rem; }
+      .podium-stage { gap: 6px; }
+      .podium-slot { width: 100px; }
+      .podium-slot.pos-1 .podium-avatar { width: 60px; height: 60px; font-size: 1.6rem; }
+      .podium-avatar { width: 52px; height: 52px; font-size: 1.4rem; }
+      .podium-name { font-size: 0.85rem; }
+      .podium-block.pos-1 { height: 120px; }
+      .host-controls { flex-wrap: wrap; gap: 8px; }
+      .btn-lg { font-size: 1rem; padding: 14px 24px; }
+    }
   </style>
 </head>
 <body class="host-body">
 
   <div class="host-topbar">
     <div class="host-logo">
-      <img src="/newlogot.png" alt="IONOS" style="height:52px;">
+      <img src="https://www.thevinebardfield.co.uk/cdn/shop/files/20250818-LogoWhite_173f98db-ac5b-44b5-9e7d-226c4eb07c13.png?v=1755536691&width=800" alt="The Vine Bardfield" style="height:52px;">
     </div>
     <div class="host-topbar-right" id="topbar-right"></div>
   </div>
@@ -71,6 +98,7 @@
       </div>
       <div class="question-text" id="q-text">Question text here</div>
       <div class="answer-grid" id="q-answers"></div>
+      <div id="cheat-alerts-bar" class="cheat-alerts" style="display:none;"></div>
       <div class="answered-bar-wrap">
         <span class="answered-label">Answers received</span>
         <div class="answered-bg"><div class="answered-fill" id="answered-fill"></div></div>

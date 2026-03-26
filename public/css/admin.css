@@ -251,6 +251,31 @@
   font-size: 0.9rem;
 }
 
+/* ── AI category chips ───────────────────────────────────────────────────── */
+.gen-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--border, #d1d9f0);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  background: white;
+  transition: background 0.15s, border-color 0.15s;
+  user-select: none;
+}
+.gen-cat-chip:has(input:checked) {
+  background: var(--blue, #0070E0);
+  border-color: var(--blue, #0070E0);
+  color: white;
+}
+.gen-cat-chip input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: white;
+}
+
 /* ── State helpers ───────────────────────────────────────────────────────── */
 .admin-loading,
 .admin-empty {

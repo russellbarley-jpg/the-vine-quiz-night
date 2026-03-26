@@ -1,0 +1,442 @@
+[
+  {
+    "question": "What does 'IPA' stand for in the context of beer?",
+    "options": [
+      "Indian Premium Ale",
+      "India Pale Ale",
+      "Irish Porter Ale",
+      "International Pale Ale"
+    ],
+    "correct": 1,
+    "timeLimit": 20
+  },
+  {
+    "question": "How many pints are in a gallon?",
+    "options": [
+      "6",
+      "7",
+      "8",
+      "10"
+    ],
+    "correct": 2,
+    "timeLimit": 20
+  },
+  {
+    "question": "In darts, what is the highest score achievable with a single dart?",
+    "options": [
+      "57",
+      "50",
+      "60",
+      "63"
+    ],
+    "correct": 2,
+    "timeLimit": 20
+  },
+  {
+    "question": "Which beer brand is advertised as 'Probably the best beer in the world'?",
+    "options": [
+      "Heineken",
+      "Stella Artois",
+      "Carlsberg",
+      "Budweiser"
+    ],
+    "correct": 2,
+    "timeLimit": 20
+  },
+  {
+    "question": "What is the traditional spirit in a Mojito?",
+    "options": [
+      "Vodka",
+      "Rum",
+      "Gin",
+      "Tequila"
+    ],
+    "correct": 1,
+    "timeLimit": 20
+  },
+  {
+    "question": "In what year did England's indoor smoking ban in public places come into effect?",
+    "options": [
+      "2005",
+      "2006",
+      "2007",
+      "2008"
+    ],
+    "correct": 2,
+    "timeLimit": 20
+  },
+  {
+    "question": "What is a pub 'lock-in'?",
+    "options": [
+      "Happy hour pricing",
+      "A cellar inspection",
+      "Drinking after official closing time",
+      "Locking the beer taps"
+    ],
+    "correct": 2,
+    "timeLimit": 20
+  },
+  {
+    "question": "What is the name of the pub in Coronation Street?",
+    "options": [
+      "The Queen Vic",
+      "The Woolpack",
+      "The Rovers Return",
+      "The Nag's Head"
+    ],
+    "correct": 2,
+    "timeLimit": 20
+  },
+  {
+    "question": "In which country was Guinness first brewed?",
+    "options": [
+      "Scotland",
+      "England",
+      "Ireland",
+      "Germany"
+    ],
+    "correct": 2,
+    "timeLimit": 20
+  },
+  {
+    "question": "What does 'Real Ale' refer to?",
+    "options": [
+      "Any beer served at room temperature",
+      "A filtered and pasteurised lager",
+      "Cask-conditioned beer",
+      "Beer brewed without additives"
+    ],
+    "correct": 2,
+    "timeLimit": 20
+  },
+  {
+    "question": "What is the capital city of Australia?",
+    "options": [
+      "Sydney",
+      "Melbourne",
+      "Brisbane",
+      "Canberra"
+    ],
+    "correct": 3,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which river flows through London?",
+    "options": [
+      "Severn",
+      "Trent",
+      "Thames",
+      "Avon"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which is the largest ocean on Earth?",
+    "options": [
+      "Atlantic",
+      "Indian",
+      "Arctic",
+      "Pacific"
+    ],
+    "correct": 3,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which country has the most natural lakes in the world?",
+    "options": [
+      "Russia",
+      "Canada",
+      "USA",
+      "Finland"
+    ],
+    "correct": 1,
+    "timeLimit": 15
+  },
+  {
+    "question": "What is the smallest country in the world?",
+    "options": [
+      "Monaco",
+      "San Marino",
+      "Liechtenstein",
+      "Vatican City"
+    ],
+    "correct": 3,
+    "timeLimit": 15
+  },
+  {
+    "question": "On which continent is the Sahara Desert located?",
+    "options": [
+      "Asia",
+      "Africa",
+      "South America",
+      "Australia"
+    ],
+    "correct": 1,
+    "timeLimit": 15
+  },
+  {
+    "question": "What is the capital city of New Zealand?",
+    "options": [
+      "Auckland",
+      "Christchurch",
+      "Wellington",
+      "Hamilton"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which mountain range is traditionally considered the boundary between Europe and Asia?",
+    "options": [
+      "The Alps",
+      "The Himalayas",
+      "The Ural Mountains",
+      "The Caucasus"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "In what year did World War II end?",
+    "options": [
+      "1943",
+      "1944",
+      "1945",
+      "1946"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Who was the first President of the United States?",
+    "options": [
+      "Thomas Jefferson",
+      "Abraham Lincoln",
+      "George Washington",
+      "Benjamin Franklin"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "In what year did the Berlin Wall fall?",
+    "options": [
+      "1987",
+      "1988",
+      "1989",
+      "1991"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which English king signed Magna Carta in 1215?",
+    "options": [
+      "King Henry III",
+      "King Richard I",
+      "King Edward I",
+      "King John"
+    ],
+    "correct": 3,
+    "timeLimit": 15
+  },
+  {
+    "question": "In what year did Neil Armstrong first walk on the Moon?",
+    "options": [
+      "1967",
+      "1968",
+      "1969",
+      "1971"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which empire was ruled by Genghis Khan?",
+    "options": [
+      "Ottoman Empire",
+      "Mongol Empire",
+      "Roman Empire",
+      "Persian Empire"
+    ],
+    "correct": 1,
+    "timeLimit": 15
+  },
+  {
+    "question": "In what year did the RMS Titanic sink?",
+    "options": [
+      "1909",
+      "1910",
+      "1912",
+      "1914"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "How many players are in a rugby union team?",
+    "options": [
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "In which country was the game of cricket invented?",
+    "options": [
+      "India",
+      "Australia",
+      "England",
+      "West Indies"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "How many Grand Slam tennis tournaments are held each year?",
+    "options": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which country has won the most FIFA World Cup titles?",
+    "options": [
+      "Germany",
+      "Italy",
+      "Argentina",
+      "Brazil"
+    ],
+    "correct": 3,
+    "timeLimit": 15
+  },
+  {
+    "question": "In which city were the 2012 Summer Olympics held?",
+    "options": [
+      "Paris",
+      "Beijing",
+      "London",
+      "New York"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "What is the chemical symbol for gold?",
+    "options": [
+      "Ag",
+      "Au",
+      "Go",
+      "Gd"
+    ],
+    "correct": 1,
+    "timeLimit": 15
+  },
+  {
+    "question": "How many bones are in the adult human body?",
+    "options": [
+      "196",
+      "200",
+      "206",
+      "212"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which planet in our solar system is closest to the Sun?",
+    "options": [
+      "Venus",
+      "Earth",
+      "Mars",
+      "Mercury"
+    ],
+    "correct": 3,
+    "timeLimit": 15
+  },
+  {
+    "question": "What gas makes up approximately 78% of Earth's atmosphere?",
+    "options": [
+      "Oxygen",
+      "Carbon Dioxide",
+      "Nitrogen",
+      "Argon"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Approximately how fast does light travel?",
+    "options": [
+      "150,000 km/s",
+      "200,000 km/s",
+      "300,000 km/s",
+      "400,000 km/s"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which actor played James Bond in the 1995 film 'GoldenEye'?",
+    "options": [
+      "Roger Moore",
+      "Timothy Dalton",
+      "Pierce Brosnan",
+      "Sean Connery"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which TV series is set in the fictional town of Hawkins, Indiana?",
+    "options": [
+      "The Walking Dead",
+      "Dark",
+      "Stranger Things",
+      "Twin Peaks"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Who wrote the Harry Potter series of books?",
+    "options": [
+      "Roald Dahl",
+      "J.R.R. Tolkien",
+      "C.S. Lewis",
+      "J.K. Rowling"
+    ],
+    "correct": 3,
+    "timeLimit": 15
+  },
+  {
+    "question": "In what year was the first iPhone released?",
+    "options": [
+      "2005",
+      "2006",
+      "2007",
+      "2008"
+    ],
+    "correct": 2,
+    "timeLimit": 15
+  },
+  {
+    "question": "Which band recorded the song 'Bohemian Rhapsody'?",
+    "options": [
+      "Led Zeppelin",
+      "Queen",
+      "The Rolling Stones",
+      "David Bowie"
+    ],
+    "correct": 1,
+    "timeLimit": 15
+  }
+]

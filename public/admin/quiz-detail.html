@@ -11,8 +11,8 @@
 
   <nav class="admin-nav">
     <div class="admin-nav-brand">
-      <img src="/newlogot.png" alt="IONOS" style="height:36px;">
-      <span>Quiz Platform</span>
+      <img src="https://www.thevinebardfield.co.uk/cdn/shop/files/20250818-LogoBlack.png?v=1755536489&width=800" alt="The Vine Bardfield" style="height:36px;">
+      <span>Quiz Night</span>
     </div>
     <div class="admin-nav-links">
       <a href="/admin/dashboard" class="admin-nav-link">Dashboard</a>
@@ -67,6 +67,50 @@
               <a href="/template.json" download class="btn btn-secondary">⬇ JSON Template</a>
             </div>
           </div>
+        </div>
+
+        <!-- AI Generate -->
+        <div class="admin-card" style="margin-top:16px;">
+          <h2 class="admin-section-title" style="margin-bottom:4px;">✨ Generate with AI</h2>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;">Pick categories and difficulty — Claude will write the questions instantly.</p>
+
+          <div class="form-group">
+            <label class="form-label">Number of questions</label>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <input type="range" id="gen-count" min="5" max="30" value="10" step="5"
+                style="flex:1;" oninput="document.getElementById('gen-count-val').textContent=this.value">
+              <span id="gen-count-val" style="font-weight:700;min-width:24px;text-align:right;">10</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Categories <span style="font-weight:400;color:var(--text-muted);font-size:0.82rem;">— pick one or more</span></label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;" id="gen-categories">
+              <label class="gen-cat-chip"><input type="checkbox" value="General Knowledge" checked> General Knowledge</label>
+              <label class="gen-cat-chip"><input type="checkbox" value="Geography"> Geography</label>
+              <label class="gen-cat-chip"><input type="checkbox" value="History"> History</label>
+              <label class="gen-cat-chip"><input type="checkbox" value="Sports"> Sports</label>
+              <label class="gen-cat-chip"><input type="checkbox" value="Science &amp; Nature"> Science &amp; Nature</label>
+              <label class="gen-cat-chip"><input type="checkbox" value="Music"> Music</label>
+              <label class="gen-cat-chip"><input type="checkbox" value="Movies &amp; TV"> Movies &amp; TV</label>
+              <label class="gen-cat-chip"><input type="checkbox" value="Food &amp; Drink"> Food &amp; Drink</label>
+              <label class="gen-cat-chip"><input type="checkbox" value="Pub &amp; Beer"> Pub &amp; Beer</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Difficulty</label>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;">
+              <label class="radio-label"><input type="radio" name="gen-diff" value="mixed" checked> Mixed</label>
+              <label class="radio-label"><input type="radio" name="gen-diff" value="easy"> Easy</label>
+              <label class="radio-label"><input type="radio" name="gen-diff" value="medium"> Medium</label>
+              <label class="radio-label"><input type="radio" name="gen-diff" value="hard"> Hard</label>
+            </div>
+          </div>
+
+          <div id="gen-error" class="error-msg" style="margin-bottom:12px;"></div>
+          <div id="gen-success" style="display:none;color:#16a34a;font-size:0.9rem;margin-bottom:12px;"></div>
+          <button class="btn btn-primary" id="btn-generate" onclick="generateQuestions()">✨ Generate Questions</button>
         </div>
 
         <!-- Manual question entry -->

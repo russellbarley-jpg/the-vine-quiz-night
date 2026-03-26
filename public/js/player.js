@@ -11,6 +11,8 @@ let selectedAnswers = [];
 let isMultiMode   = false;
 let timerRAF      = null;
 let timerRunning  = false;
+let currentPhase  = 'lobby';
+let answerLockTimeout = null;
 
 // ─── Join ─────────────────────────────────────────────────────────────────────
 function submitJoin() {
@@ -81,6 +83,7 @@ socket.on('answer_ack', () => {
 
 // ─── Main Render ──────────────────────────────────────────────────────────────
 function renderState(state) {
+  currentPhase = state.phase;
   hideAllScreens();
   switch (state.phase) {
     case 'lobby':       renderLobby(state);       break;
@@ -156,6 +159,7 @@ function renderQuestion(state) {
 
   document.getElementById('player-answer-status').style.display = hasAnswered ? 'block' : 'none';
   startTimer(state.questionStartTime, q.timeLimit);
+  if (!hasAnswered) lockAnswers(3);
 }
 
 function submitAnswer(index) {
@@ -319,3 +323,59 @@ function clearError() { const el = document.getElementById('join-error'); if (el
 function escHtml(str) {
   return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+
+// ─── Answer Lock ──────────────────────────────────────────────────────────────
+function lockAnswers(seconds) {
+  clearTimeout(answerLockTimeout);
+  const grid = document.getElementById('player-answers');
+  if (!grid) return;
+
+  // Disable all buttons
+  grid.querySelectorAll('.player-answer-btn').forEach(b => { b.disabled = true; });
+
+  // Create countdown overlay
+  let existing = document.getElementById('answer-lock-overlay');
+  if (existing) existing.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'answer-lock-overlay';
+  overlay.className = 'answer-lock-overlay';
+
+  let remaining = seconds;
+  overlay.textContent = `🔒 Answers unlock in ${remaining}…`;
+  grid.parentNode.insertBefore(overlay, grid);
+
+  const tick = setInterval(() => {
+    remaining--;
+    if (remaining > 0) {
+      overlay.textContent = `🔒 Answers unlock in ${remaining}…`;
+    } else {
+      clearInterval(tick);
+      overlay.remove();
+      if (!hasAnswered) {
+        grid.querySelectorAll('.player-answer-btn').forEach(b => { b.disabled = false; });
+      }
+    }
+  }, 1000);
+
+  answerLockTimeout = setTimeout(() => clearInterval(tick), (seconds + 1) * 1000);
+}
+
+// ─── Tab-switch detection ─────────────────────────────────────────────────────
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && currentPhase === 'question' && myNickname) {
+    socket.emit('tab_hidden', { sessionId });
+
+    // Show warning on the player's screen
+    let warning = document.getElementById('tab-warning');
+    if (!warning) {
+      warning = document.createElement('div');
+      warning.id = 'tab-warning';
+      warning.className = 'tab-warning';
+      warning.textContent = '⚠ Tab switch detected — this has been flagged';
+      const qLayout = document.querySelector('.player-question-layout');
+      if (qLayout) qLayout.prepend(warning);
+    }
+    // Auto-dismiss after 6 seconds
+    setTimeout(() => { const w = document.getElementById('tab-warning'); if (w) w.remove(); }, 6000);
+  }
+});

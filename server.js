@@ -81,7 +81,7 @@ app.use((err, req, res, next) => {
 });
 
 // ── Start ─────────────────────────────────────────────────────────────────────
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3002;
 server.listen(PORT, () => {
-  console.log(`Quiz Platform running on port ${PORT}`);
+  console.log(`The Vine Quiz Night running on port ${PORT}`);
 });

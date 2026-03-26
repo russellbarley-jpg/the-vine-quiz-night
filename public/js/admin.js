@@ -24,6 +24,8 @@ function loadUser() {
           adminBtn.className = 'btn btn-secondary btn-sm';
         }
       }
+      const newQuizBtn = document.getElementById('btn-new-quiz');
+      if (newQuizBtn) newQuizBtn.style.display = currentRole === 'admin' ? '' : 'none';
       if (typeof loadQuizzes   === 'function') loadQuizzes();
       if (typeof loadSessions  === 'function') loadSessions();
       const path = window.location.pathname;
@@ -89,13 +91,12 @@ function submitAdminLogin() {
         document.getElementById('admin-pw-error').textContent = data.error;
         return;
       }
-      closeAdminModal();
-      loadUser();
+      window.location.reload();
     });
 }
 
 function adminLogout() {
-  fetch('/auth/admin-logout', { method: 'POST' }).then(() => loadUser());
+  fetch('/auth/admin-logout', { method: 'POST' }).then(() => window.location.reload());
 }
 
 // ── Dashboard — Quizzes ───────────────────────────────────────────────────────
@@ -218,16 +219,18 @@ function loadQuizDetail(quizId) {
       document.getElementById('quiz-meta').textContent =
         `${quiz.questions.length} question${quiz.questions.length !== 1 ? 's' : ''} · Leaderboard every ${quiz.leaderboard_every_n}Q · ${quiz.time_limit_default}s default`;
 
-      // Populate settings form
-      document.getElementById('edit-name').value   = quiz.name;
-      document.getElementById('edit-desc').value   = quiz.description || '';
-      document.getElementById('edit-author').value = quiz.author || '';
-      document.getElementById('edit-lb').value     = quiz.leaderboard_every_n;
-      document.getElementById('edit-time').value   = quiz.time_limit_default;
+      // Populate settings form (elements may not exist on all pages)
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal('edit-name',   quiz.name);
+      setVal('edit-desc',   quiz.description || '');
+      setVal('edit-author', quiz.author || '');
+      setVal('edit-lb',     quiz.leaderboard_every_n);
+      setVal('edit-time',   quiz.time_limit_default);
 
-      // Enable launch only if there are questions
-      document.getElementById('btn-launch').disabled = quiz.questions.length === 0;
-      document.getElementById('q-count').textContent = `(${quiz.questions.length})`;
+      const launchBtn = document.getElementById('btn-launch');
+      if (launchBtn) launchBtn.disabled = quiz.questions.length === 0;
+      const qCount = document.getElementById('q-count');
+      if (qCount) qCount.textContent = `(${quiz.questions.length})`;
 
       renderQuestions(quiz.questions);
     })
@@ -465,6 +468,49 @@ function openHostScreen() {
 function closeModal() {
   document.getElementById('modal-overlay').style.display = 'none';
   if (typeof loadSessions === 'function') loadSessions();
+}
+
+// ── AI Question Generation ────────────────────────────────────────────────────
+function generateQuestions() {
+  const quizId  = window.location.pathname.split('/').pop();
+  const errEl   = document.getElementById('gen-error');
+  const succEl  = document.getElementById('gen-success');
+  const btn     = document.getElementById('btn-generate');
+
+  errEl.textContent    = '';
+  succEl.style.display = 'none';
+
+  const count      = document.getElementById('gen-count').value;
+  const categories = [...document.querySelectorAll('#gen-categories input:checked')].map(c => c.value);
+  const difficulty = document.querySelector('input[name="gen-diff"]:checked').value;
+
+  if (categories.length === 0) {
+    errEl.textContent = 'Please select at least one category.';
+    return;
+  }
+
+  btn.disabled    = true;
+  btn.textContent = '✨ Generating…';
+
+  fetch(`/api/admin/quizzes/${quizId}/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ count, categories, difficulty }),
+  })
+    .then(r => r.json())
+    .then(data => {
+      btn.disabled    = false;
+      btn.textContent = '✨ Generate Questions';
+      if (data.error) { errEl.textContent = data.error; return; }
+      succEl.style.display = 'block';
+      succEl.textContent   = `✓ ${data.count} question${data.count !== 1 ? 's' : ''} added successfully.`;
+      loadQuizDetail(quizId);
+    })
+    .catch(() => {
+      btn.disabled    = false;
+      btn.textContent = '✨ Generate Questions';
+      errEl.textContent = 'Generation failed. Please try again.';
+    });
 }
 
 // ── Utilities ─────────────────────────────────────────────────────────────────

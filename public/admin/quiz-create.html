@@ -11,8 +11,8 @@
 
   <nav class="admin-nav">
     <div class="admin-nav-brand">
-      <img src="/newlogot.png" alt="IONOS" style="height:36px;">
-      <span>Quiz Platform</span>
+      <img src="https://www.thevinebardfield.co.uk/cdn/shop/files/20250818-LogoBlack.png?v=1755536489&width=800" alt="The Vine Bardfield" style="height:36px;">
+      <span>Quiz Night</span>
     </div>
     <div class="admin-nav-links">
       <a href="/admin/dashboard" class="admin-nav-link">Dashboard</a>
@@ -32,7 +32,7 @@
       <form id="create-form" onsubmit="createQuiz(event)">
         <div class="form-group">
           <label class="form-label" for="quiz-name">Quiz Name *</label>
-          <input id="quiz-name" class="form-input" type="text" placeholder="e.g. IONOS Partner Day 2026" required maxlength="100">
+          <input id="quiz-name" class="form-input" type="text" placeholder="e.g. Tuesday Night Quiz" required maxlength="100">
         </div>
         <div class="form-group">
           <label class="form-label" for="quiz-desc">Description</label>
@@ -42,18 +42,12 @@
           <label class="form-label" for="quiz-author">Author / Created by</label>
           <input id="quiz-author" class="form-input" type="text" placeholder="e.g. John Smith" maxlength="100">
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="lb-every">Leaderboard every N questions</label>
-            <input id="lb-every" class="form-input" type="number" value="3" min="1" max="20">
-            <div class="form-hint">Show leaderboard after every Nth question (default: 3)</div>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="time-default">Default time per question (s)</label>
-            <input id="time-default" class="form-input" type="number" value="30" min="5" max="300">
-            <div class="form-hint">Used when a question has no time limit set</div>
-          </div>
+        <div class="form-group">
+          <label class="form-label" for="lb-every">Leaderboard every N questions</label>
+          <input id="lb-every" class="form-input" type="number" value="3" min="1" max="20">
+          <div class="form-hint">Show leaderboard after every Nth question (default: 3)</div>
         </div>
+        <input type="hidden" id="time-default" value="30">
         <div id="create-error" class="error-msg" style="margin-bottom:12px;"></div>
         <button type="submit" class="btn btn-primary btn-lg btn-full" id="btn-create">Create Quiz</button>
       </form>
@@ -61,6 +55,11 @@
   </main>
 
   <script src="/js/admin.js"></script>
-  <script>loadUser();</script>
+  <script>
+    loadUser();
+    fetch('/auth/me').then(r => r.json()).then(u => {
+      if ((u.role || 'user') !== 'admin') window.location.href = '/admin/dashboard';
+    });
+  </script>
 </body>
 </html>

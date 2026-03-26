@@ -102,6 +102,7 @@ function renderQuestion(state) {
   `).join('');
 
   updateAnsweredBar(state);
+  updateCheatAlerts(state);
   startTimer(state.questionStartTime, q.timeLimit);
 }
 
@@ -217,6 +218,20 @@ function renderPodium(state) {
   `).join('');
 
   launchConfetti();
+}
+
+// ─── Cheat Alerts ─────────────────────────────────────────────────────────────
+function updateCheatAlerts(state) {
+  const bar = document.getElementById('cheat-alerts-bar');
+  if (!bar) return;
+  const alerts = state.tabAlerts || [];
+  if (alerts.length === 0) {
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'flex';
+  bar.innerHTML = `<span class="cheat-alerts-title">⚠ Tab switches:</span>` +
+    alerts.map(a => `<span class="cheat-badge">${escHtml(a.nickname)} ×${a.count}</span>`).join('');
 }
 
 // ─── Timer ────────────────────────────────────────────────────────────────────

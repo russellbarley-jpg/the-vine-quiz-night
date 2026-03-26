@@ -305,6 +305,104 @@ router.post('/api/admin/quizzes/:id/reorder', ensureAuth, (req, res) => {
   res.json({ ok: true });
 });
 
+// ── AI Question Generation ────────────────────────────────────────────────────
+router.post('/api/admin/quizzes/:id/generate', ensureAuth, async (req, res) => {
+  const quiz = db.prepare('SELECT * FROM quizzes WHERE id=?').get(req.params.id);
+  if (!quiz) return res.status(404).json({ error: 'Quiz not found.' });
+
+  const { count = 10, categories = [], difficulty = 'mixed' } = req.body;
+  const n = Math.min(Math.max(parseInt(count, 10) || 10, 1), 30);
+
+  if (!process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY === 'your-api-key-here') {
+    return res.status(400).json({ error: 'ANTHROPIC_API_KEY not configured in .env' });
+  }
+
+  const Anthropic = require('@anthropic-ai/sdk');
+  const client = new Anthropic.default({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+  const catList = categories.length > 0 ? categories.join(', ') : 'General Knowledge';
+  const diffText = difficulty === 'mixed'
+    ? 'a mix of easy, medium, and hard'
+    : difficulty;
+
+  const prompt = `Generate exactly ${n} multiple-choice quiz questions for a pub quiz night.
+
+Categories to cover: ${catList}
+Difficulty: ${diffText}
+
+Rules:
+- Each question must have exactly 4 options (A, B, C, D)
+- Exactly one correct answer per question
+- Questions should be fun and suitable for a pub quiz audience
+- Vary the question styles (some straightforward, some tricky)
+- For pub/beer questions: include things like famous beers, pub culture, cocktails, drinking games
+- Time limits: easy=20s, medium=15s, hard=10s (use 15s for mixed)
+
+Respond with ONLY a valid JSON array, no other text:
+[
+  {
+    "question": "Question text here?",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "correct": 0,
+    "timeLimit": 15
+  }
+]
+
+The "correct" field is the zero-based index of the correct option (0=A, 1=B, 2=C, 3=D).`;
+
+  try {
+    const message = await client.messages.create({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 4096,
+      messages: [{ role: 'user', content: prompt }],
+    });
+
+    const text = message.content[0].text.trim();
+    // Strip any markdown code fences if present
+    const jsonStr = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    const questions = JSON.parse(jsonStr);
+
+    if (!Array.isArray(questions) || questions.length === 0) {
+      return res.status(500).json({ error: 'AI returned no questions. Please try again.' });
+    }
+
+    // Insert questions into DB
+    const maxPos = db.prepare('SELECT MAX(position) AS mp FROM questions WHERE quiz_id=?').get(req.params.id);
+    let position = (Number(maxPos.mp) || 0) + 1;
+
+    db.exec('BEGIN');
+    try {
+      const stmt = db.prepare(`
+        INSERT INTO questions (quiz_id, position, question, option_a, option_b, option_c, option_d, correct, time_limit)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const q of questions) {
+        if (!q.question || !Array.isArray(q.options) || q.options.length !== 4) continue;
+        const correctIdx = typeof q.correct === 'number' ? q.correct : 0;
+        stmt.run(
+          quiz.id, position++,
+          q.question,
+          q.options[0], q.options[1], q.options[2], q.options[3],
+          JSON.stringify([correctIdx]),
+          q.timeLimit || 15,
+        );
+      }
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+
+    res.json({ ok: true, count: questions.length });
+  } catch (err) {
+    if (err instanceof SyntaxError) {
+      return res.status(500).json({ error: 'AI returned invalid JSON. Please try again.' });
+    }
+    console.error('AI generation error:', err.message);
+    res.status(500).json({ error: err.message || 'Generation failed.' });
+  }
+});
+
 // ── Template downloads ────────────────────────────────────────────────────────
 router.get('/template.csv', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/template.csv'));
